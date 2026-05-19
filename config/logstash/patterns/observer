@@ -1,0 +1,3 @@
+OBSERVER_WINDOWS_PATH [A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\\/:*?"<>|\r\n]*
+OBSERVER_REG_PATH (?i)(HKLM|HKCU|HKCR|HKU|HKEY_LOCAL_MACHINE|HKEY_CURRENT_USER)\\.*
+

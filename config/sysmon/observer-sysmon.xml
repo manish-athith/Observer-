@@ -1,0 +1,79 @@
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256,IMPHASH</HashAlgorithms>
+  <CheckRevocation>False</CheckRevocation>
+  <EventFiltering>
+    <RuleGroup name="Process Creation" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\conhost.exe</Image>
+        <Image condition="is">C:\Windows\System32\WerFault.exe</Image>
+        <Image condition="is">C:\Windows\System32\spoolsv.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="Network Connections" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="contains">\powershell.exe</Image>
+        <Image condition="contains">\pwsh.exe</Image>
+        <Image condition="contains">\cmd.exe</Image>
+        <Image condition="contains">\wscript.exe</Image>
+        <Image condition="contains">\cscript.exe</Image>
+        <Image condition="contains">\rundll32.exe</Image>
+        <Image condition="contains">\regsvr32.exe</Image>
+        <Image condition="contains">\mshta.exe</Image>
+        <Image condition="contains">\certutil.exe</Image>
+        <DestinationPort condition="is">4444</DestinationPort>
+        <DestinationPort condition="is">8080</DestinationPort>
+        <DestinationPort condition="is">8443</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+    <RuleGroup name="Image Load" groupRelation="or">
+      <ImageLoad onmatch="include">
+        <ImageLoaded condition="end with">\amsi.dll</ImageLoaded>
+        <ImageLoaded condition="end with">\clr.dll</ImageLoaded>
+        <ImageLoaded condition="end with">\jscript.dll</ImageLoaded>
+        <ImageLoaded condition="end with">\vbscript.dll</ImageLoaded>
+      </ImageLoad>
+    </RuleGroup>
+    <RuleGroup name="Driver Load" groupRelation="or">
+      <DriverLoad onmatch="include">
+        <Signature condition="is not">Microsoft Windows</Signature>
+      </DriverLoad>
+    </RuleGroup>
+    <RuleGroup name="File Create" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Startup\</TargetFilename>
+        <TargetFilename condition="contains">\Temp\</TargetFilename>
+        <TargetFilename condition="end with">.ps1</TargetFilename>
+        <TargetFilename condition="end with">.vbs</TargetFilename>
+        <TargetFilename condition="end with">.js</TargetFilename>
+        <TargetFilename condition="end with">.bat</TargetFilename>
+        <TargetFilename condition="end with">.cmd</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+    <RuleGroup name="Registry Persistence" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\RunOnce</TargetObject>
+        <TargetObject condition="contains">\Services\</TargetObject>
+        <TargetObject condition="contains">\Winlogon\Shell</TargetObject>
+        <TargetObject condition="contains">\Image File Execution Options\</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+    <RuleGroup name="DNS Queries" groupRelation="or">
+      <DnsQuery onmatch="exclude">
+        <QueryName condition="end with">.windowsupdate.com</QueryName>
+        <QueryName condition="end with">.microsoft.com</QueryName>
+      </DnsQuery>
+    </RuleGroup>
+    <RuleGroup name="WMI Persistence" groupRelation="or">
+      <WmiEvent onmatch="include" />
+    </RuleGroup>
+    <RuleGroup name="Pipe Events" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <PipeName condition="contains">psexesvc</PipeName>
+        <PipeName condition="contains">paexec</PipeName>
+        <PipeName condition="contains">remcom</PipeName>
+      </PipeEvent>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
+

@@ -1,0 +1,5 @@
+- pipeline.id: observer-windows-ingest
+  path.config: "/etc/logstash/conf.d/*.conf"
+  pipeline.workers: 2
+  queue.type: persisted
+

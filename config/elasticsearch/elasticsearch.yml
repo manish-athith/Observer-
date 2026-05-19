@@ -1,0 +1,46 @@
+cluster.name: ${OBSERVER_CLUSTER_NAME:observer-siem}
+node.name: ${OBSERVER_NODE_NAME:observer-elk-01}
+path.data: /var/lib/elasticsearch
+path.logs: /var/log/elasticsearch
+
+network.host: ${OBSERVER_ELK_IP:127.0.0.1}
+http.port: 9200
+discovery.type: single-node
+
+bootstrap.memory_lock: true
+
+xpack.security.enabled: true
+xpack.security.enrollment.enabled: true
+xpack.security.authc.api_key.enabled: true
+xpack.security.audit.enabled: true
+xpack.security.audit.logfile.events.include:
+  - access_denied
+  - access_granted
+  - anonymous_access_denied
+  - authentication_failed
+  - connection_denied
+  - tampered_request
+  - run_as_denied
+  - security_config_change
+xpack.security.audit.logfile.events.emit_request_body: false
+
+xpack.security.http.ssl:
+  enabled: true
+  key: /etc/observer/certs/elasticsearch.key
+  certificate: /etc/observer/certs/elasticsearch.crt
+  certificate_authorities: ["/etc/observer/certs/observer-ca.crt"]
+  supported_protocols: ["TLSv1.2", "TLSv1.3"]
+
+xpack.security.transport.ssl:
+  enabled: true
+  verification_mode: certificate
+  key: /etc/observer/certs/elasticsearch.key
+  certificate: /etc/observer/certs/elasticsearch.crt
+  certificate_authorities: ["/etc/observer/certs/observer-ca.crt"]
+  supported_protocols: ["TLSv1.2", "TLSv1.3"]
+
+action.destructive_requires_name: true
+indices.lifecycle.poll_interval: 10m
+cluster.routing.allocation.disk.watermark.low: 75%
+cluster.routing.allocation.disk.watermark.high: 85%
+cluster.routing.allocation.disk.watermark.flood_stage: 95%

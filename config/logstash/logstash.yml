@@ -1,0 +1,14 @@
+node.name: observer-logstash-01
+path.data: /var/lib/logstash
+path.logs: /var/log/logstash
+pipeline.workers: 2
+pipeline.batch.size: 125
+pipeline.batch.delay: 50
+queue.type: persisted
+queue.max_bytes: 4gb
+dead_letter_queue.enable: true
+dead_letter_queue.max_bytes: 1024mb
+config.reload.automatic: true
+config.reload.interval: 30s
+log.level: info
+

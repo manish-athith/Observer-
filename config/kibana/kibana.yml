@@ -1,0 +1,43 @@
+server.name: observer-kibana
+server.host: ${OBSERVER_ELK_IP}
+server.port: 5601
+server.publicBaseUrl: "https://${OBSERVER_ELK_IP}:5601"
+
+elasticsearch.hosts: ["${OBSERVER_ES_URL:https://127.0.0.1:9200}"]
+elasticsearch.username: kibana_system
+elasticsearch.password: "${OBSERVER_KIBANA_SYSTEM_PASS}"
+elasticsearch.ssl.certificateAuthorities: ["/etc/observer/certs/observer-ca.crt"]
+elasticsearch.ssl.verificationMode: certificate
+
+server.ssl.enabled: true
+server.ssl.certificate: /etc/observer/certs/kibana.crt
+server.ssl.key: /etc/observer/certs/kibana.key
+
+xpack.encryptedSavedObjects.encryptionKey: "${OBSERVER_KIBANA_SAVED_OBJECTS_KEY}"
+xpack.reporting.encryptionKey: "${OBSERVER_KIBANA_REPORTING_KEY}"
+xpack.security.encryptionKey: "${OBSERVER_KIBANA_SECURITY_KEY}"
+xpack.security.secureCookies: true
+xpack.security.session.idleTimeout: "30m"
+xpack.security.session.lifespan: "8h"
+
+csp.strict: true
+telemetry.enabled: false
+newsfeed.enabled: false
+
+xpack.security.audit.enabled: true
+xpack.security.audit.appender:
+  type: file
+  fileName: /var/log/kibana/observer-security-audit.log
+  layout:
+    type: json
+
+logging:
+  appenders:
+    file:
+      type: file
+      fileName: /var/log/kibana/observer-kibana.log
+      layout:
+        type: json
+  root:
+    appenders: [default, file]
+    level: info

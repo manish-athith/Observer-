@@ -1,0 +1,16 @@
+secrets/*
+!secrets/.gitkeep
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.evtx
+*.pfx
+*.key
+*.pem
+*.crt
+*.csr
+.env
+.elastic-password
+.kibana-enrollment-token
+

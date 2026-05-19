@@ -1,0 +1,61 @@
+{
+  "index_patterns": ["observer-winlog-*"],
+  "priority": 500,
+  "template": {
+    "settings": {
+      "index.lifecycle.name": "observer-winlog-ilm",
+      "index.number_of_shards": 1,
+      "index.number_of_replicas": 0,
+      "index.refresh_interval": "10s",
+      "index.mapping.total_fields.limit": 3000
+    },
+    "mappings": {
+      "dynamic": true,
+      "date_detection": true,
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "event.kind": { "type": "keyword" },
+        "event.category": { "type": "keyword" },
+        "event.type": { "type": "keyword" },
+        "event.action": { "type": "keyword" },
+        "event.code": { "type": "keyword" },
+        "event.severity": { "type": "short" },
+        "observer.dataset": { "type": "keyword" },
+        "observer.pipeline": { "type": "keyword" },
+        "observer.risk_score": { "type": "short" },
+        "host.name": { "type": "keyword" },
+        "host.ip": { "type": "ip" },
+        "user.name": { "type": "keyword" },
+        "user.domain": { "type": "keyword" },
+        "process.name": { "type": "keyword" },
+        "process.executable": { "type": "keyword" },
+        "process.command_line": {
+          "type": "wildcard",
+          "fields": {
+            "text": { "type": "match_only_text" }
+          }
+        },
+        "process.parent.name": { "type": "keyword" },
+        "process.parent.executable": { "type": "keyword" },
+        "source.ip": { "type": "ip" },
+        "destination.ip": { "type": "ip" },
+        "destination.port": { "type": "integer" },
+        "source.port": { "type": "integer" },
+        "registry.path": { "type": "wildcard" },
+        "file.path": { "type": "wildcard" },
+        "dns.question.name": { "type": "wildcard" },
+        "threat.framework": { "type": "keyword" },
+        "threat.tactic.id": { "type": "keyword" },
+        "threat.tactic.name": { "type": "keyword" },
+        "threat.technique.id": { "type": "keyword" },
+        "threat.technique.name": { "type": "keyword" },
+        "winlog.event_data.CommandLine": { "type": "wildcard" },
+        "winlog.event_data.Image": { "type": "wildcard" },
+        "winlog.event_data.ParentImage": { "type": "wildcard" },
+        "winlog.event_data.TargetFilename": { "type": "wildcard" },
+        "winlog.event_data.TargetObject": { "type": "wildcard" }
+      }
+    }
+  }
+}
+

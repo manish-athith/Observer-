@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph Windows_Endpoint["Windows endpoint"]
+    Sysmon["Sysmon service"]
+    EventLogs["Windows Event Logs"]
+    Filebeat["Filebeat winlog input"]
+    Sysmon --> EventLogs
+    EventLogs --> Filebeat
+  end
+
+  subgraph ELK_Server["observer-elk-01"]
+    Logstash["Logstash beats input :5044"]
+    Normalize["Normalize + enrich + tag"]
+    Elasticsearch["Elasticsearch HTTPS :9200"]
+    Kibana["Kibana HTTPS :5601"]
+  end
+
+  Filebeat -- "TLS Beats/Lumberjack" --> Logstash
+  Logstash --> Normalize
+  Normalize --> Elasticsearch
+  Elasticsearch --> Kibana
+  Kibana --> Analyst["SOC analyst"]
+

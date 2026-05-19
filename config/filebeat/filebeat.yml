@@ -1,0 +1,142 @@
+name: ${COMPUTERNAME}
+tags: ["observer", "windows-endpoint"]
+
+filebeat.inputs:
+  - type: winlog
+    id: observer-sysmon
+    name: Microsoft-Windows-Sysmon/Operational
+    ignore_older: 24h
+    include_xml: false
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: sysmon
+
+  - type: winlog
+    id: observer-security-authentication
+    name: Security
+    ignore_older: 24h
+    event_id: 4624,4625,4634,4648,4740,4768,4769,4771,4776
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: windows-security
+
+  - type: winlog
+    id: observer-security-process-account
+    name: Security
+    ignore_older: 24h
+    event_id: 4672,4688,4719,4720,4722,4723,4724,4725,4732,4738
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: windows-security
+
+  - type: winlog
+    id: observer-security-persistence
+    name: Security
+    ignore_older: 24h
+    event_id: 4697,4698,4699,4700,4701,4702
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: windows-security
+
+  - type: winlog
+    id: observer-powershell-operational
+    name: Microsoft-Windows-PowerShell/Operational
+    ignore_older: 24h
+    event_id: 4103,4104,4105,4106
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: powershell
+
+  - type: winlog
+    id: observer-windows-powershell
+    name: Windows PowerShell
+    ignore_older: 24h
+    event_id: 400,403,600,800
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: powershell
+
+  - type: winlog
+    id: observer-system
+    name: System
+    ignore_older: 24h
+    event_id: 7034,7035,7036,7040,7045
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: windows-system
+
+  - type: winlog
+    id: observer-task-scheduler
+    name: Microsoft-Windows-TaskScheduler/Operational
+    ignore_older: 24h
+    event_id: 106,140,141,200,201
+    ignore_missing_channel: true
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: scheduled-tasks
+
+  - type: winlog
+    id: observer-defender
+    name: Microsoft-Windows-Windows Defender/Operational
+    ignore_older: 24h
+    event_id: 1116,1117,5001,5004,5013
+    ignore_missing_channel: true
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: defender
+
+  - type: winlog
+    id: observer-forwarded-events
+    name: ForwardedEvents
+    forwarded: true
+    ignore_older: 24h
+    ignore_missing_channel: true
+    fields_under_root: true
+    fields:
+      observer.collector: filebeat-winlog
+      observer.dataset: windows-forwarded-events
+
+processors:
+  - add_host_metadata: {}
+  - add_locale: {}
+  - add_fields:
+      target: observer
+      fields:
+        platform: windows
+        project: OBSERVER
+
+output.logstash:
+  hosts: ["${OBSERVER_LOGSTASH_HOST:192.168.56.10}:5044"]
+  ssl.enabled: true
+  ssl.verification_mode: full
+  ssl.supported_protocols: ["TLSv1.2", "TLSv1.3"]
+  ssl.certificate_authorities: ["C:/Program Files/Filebeat/certs/observer-ca.crt"]
+  ssl.certificate: "C:/Program Files/Filebeat/certs/observer-endpoint.crt"
+  ssl.key: "C:/Program Files/Filebeat/certs/observer-endpoint.key"
+  compression_level: 3
+  worker: 1
+  bulk_max_size: 1024
+  backoff.init: 1s
+  backoff.max: 60s
+
+queue.mem:
+  events: 4096
+  flush.min_events: 512
+  flush.timeout: 5s
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: C:/ProgramData/filebeat/Logs
+  name: filebeat
+  keepfiles: 7
+  permissions: 0640
